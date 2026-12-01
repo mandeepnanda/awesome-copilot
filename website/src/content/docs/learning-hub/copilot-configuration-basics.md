@@ -432,6 +432,8 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `defaultMode` | Startup mode for new interactive sessions (e.g., `interactive`, `autopilot`, `plan`) |
 | `defaultPermissionMode` | Default approval behaviour for new interactive sessions, independent from `defaultMode` |
 | `fusionTier` | Sets the Fusion compute tier (`low`, `medium`, `high`, `max`) used when the managed `fusion` model is active in Auto mode |
+| `showTimelineTimestamps` | Show start times, end times, and elapsed durations on timeline items |
+| `env` | Set environment variables for every process Copilot starts — shell commands, local LSP and MCP servers, hooks, and extensions — with or without the sandbox |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 
@@ -456,7 +458,7 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 **Auto mode and server-side model routing**: When you select **Auto** as your model, the CLI uses server-side model routing for real-time model selection. Instead of locking in a single model at session start, Auto mode evaluates each request and routes it to the most appropriate model dynamically. This means straightforward questions can be handled by a faster model while complex reasoning tasks are automatically escalated — without you needing to switch models manually.
 
-**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.2** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** (Google), and **GPT-6 Astra** and **GPT-6.1 Terra** (OpenAI). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
+**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.2** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** and **Gemini 4 Hydrogen** (Google, with extra high reasoning support), and **GPT-6 Astra**, **GPT-6.1 Terra**, **GPT-6.2 Astra**, and **MAI-Code-2-Flash** (OpenAI/Microsoft). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
 **Model fallback lists**: Custom agents can set `model` to a list of several models instead of a single name. Copilot tries each one in order until it finds one available to your account — useful when your preferred model is temporarily rate-limited or not enrolled. Pair this with `model-policy: required` to keep the agent restricted to that list even if you try to switch models mid-session. See [Building Custom Agents](../building-custom-agents/) for the frontmatter syntax.
 
@@ -656,6 +658,8 @@ The `/chronicle` command opens an interactive timeline of everything the agent h
 ```
 
 Chronicle tracks which files were created, modified, or deleted during the session alongside the conversation that led to those changes. Use it to review what happened before a `/rewind`, audit what the agent changed, or share a summary of session activity with teammates.
+
+**Concise transcript view**: By default, each run of tool calls folds into a single collapsed row in the timeline. Press **Ctrl+O** to step through collapsed, grouped, and detailed views. Use the `timelineExpansion` setting in `/settings` to change the default view for all sessions.
 
 **`/chronicle cost-tips`** analyzes your session and account usage history to recommend cheaper models or reasoning settings based on how you work. It includes cost data from both CLI and Copilot App sessions, and surfaces recommendations sooner when local usage data is available:
 
@@ -914,6 +918,12 @@ copilot
 
 `COPILOT_SESSION_CWD` also applies to paths in LSP and local MCP config files: relative `cwd` values and `args` that reference project paths are expanded relative to this directory rather than the session CWD. This lets you keep shared configs in the repository that work regardless of where team members launch the CLI.
 
+Set `COPILOT_ALLOW_PROCESS_SPAWN=0` before starting Copilot CLI to prevent its runtime from launching child processes — including shell commands and Git. This is useful in locked-down environments where the CLI should not spawn any subprocesses, or for auditing what processes Copilot would otherwise run:
+
+```bash
+COPILOT_ALLOW_PROCESS_SPAWN=0 copilot
+```
+
 ### Shell Completion
 
 The `copilot completion` subcommand generates a static shell completion script for subcommands, flags, and known option values. Once installed, pressing Tab auto-completes Copilot CLI commands in your terminal.
@@ -978,6 +988,20 @@ Run `/config` to open a dedicated sidebar configuration screen inside the CLI, g
 ### Sandbox Network Allow/Deny Rules
 
 `/sandbox` supports per-host network allow/deny rules that layer on top of your configured upstream proxy, instead of replacing it. This lets you permit or block specific hosts for sandboxed commands without reconfiguring your whole proxy setup — useful when a sandboxed build or test needs to reach one extra domain (like a package registry mirror) while keeping the rest of your network policy intact. Host rules accept both hostnames and IPv4/IPv6 CIDR ranges, so you can allow or deny entire subnets in addition to individual hosts.
+
+**Custom CA certificates for TLS-intercepting proxies**: Set `sandbox.userPolicy.network.extraCaCertificates` (in user or managed settings) to a list of certificate file paths to trust for TLS-intercepted HTTPS traffic inside the sandbox. This is required when your corporate proxy performs TLS inspection and sandboxed commands reject its certificate:
+
+```json
+{
+  "sandbox": {
+    "userPolicy": {
+      "network": {
+        "extraCaCertificates": ["/path/to/corporate-ca.pem"]
+      }
+    }
+  }
+}
+```
 
 ### Sandbox Session Control
 

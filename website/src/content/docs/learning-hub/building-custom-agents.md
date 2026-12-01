@@ -108,6 +108,8 @@ tools: ['codebase', 'terminal', 'github']
 
 For MCP server tools, reference them by server name (e.g., `postgres`, `docker`). See [Understanding MCP Servers](../understanding-mcp-servers/) for details.
 
+**Explicit tool exposure**: By default, all configured tools are available to the agent. You can use the `tools` list to opt in to a specific subset — the agent will only be offered those tools, restricting what it can reach. This is useful for security-sensitive agents or when you want to prevent an agent from accidentally using tools it shouldn't need.
+
 ### Agent Instructions
 
 After the frontmatter, write Markdown instructions that define the agent's behavior. Structure these clearly:
