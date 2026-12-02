@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-11-17
+lastUpdated: 2026-12-02
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -536,6 +536,8 @@ With the sidebar open, you can see all running and backgrounded sessions in a sp
 
 **Windows 11 taskbar status**: On Windows 11, running Copilot CLI sessions appear in the taskbar with live hover status cards, so you can check on a background session's progress without switching back to its terminal window.
 
+**Automatic terminal resume (OSC 7577)**: Copilot CLI automatically resumes a saved local session when a terminal that supports the Program Resume Protocol (OSC 7577) restarts. If your terminal closes unexpectedly or you reopen a terminal window, Copilot picks up where you left off without requiring a manual `--resume`. Supported in terminals that implement OSC 7577, such as WezTerm.
+
 **Session management tools and @mentions**: When you opt in to session management tools in `/settings`, a set of built-in session-management tools (`list_sessions`, `switch_session`, etc.) becomes available to the agent, letting it coordinate across sessions programmatically during complex multi-session workflows. You can also enable **@mention support for local sessions** — once opted in, active local sessions appear in the `@mention` picker so you can reference them directly in prompts (for example, `@my-backend-session`) to send cross-session messages or query another session's context. Both features are opt-in; enable them in `/settings` under **Sessions**.
 
 The `/rewind` command opens a timeline picker that lets you roll back the conversation to any earlier point in history. You can also trigger it by pressing **double-Esc**:
@@ -573,6 +575,8 @@ The `/cd` command changes the working directory for the current session. The wor
 ```
 
 This is useful when you have multiple backgrounded sessions each focused on a different project directory.
+
+**Change session directory tool**: Enable this in `/settings` to let the agent itself move the session's working directory to another existing directory mid-session — without reloading project configuration. This allows agents to switch context between subdirectories during a task without a full restart. Use this when writing agents that work across multiple directories in a workflow.
 
 The `/code` command opens the current session's working directory in **VS Code**, keeping the terminal session active. This is handy when you've been using Copilot CLI to set up or change a project and want to jump into VS Code to review or continue work visually:
 
@@ -877,6 +881,14 @@ This is useful when you want to temporarily open the host to a remote client (fo
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
 
 The `--attachment` flag (available in prompt mode, `-p`) lets you attach files — images or native documents — to the initial prompt in non-interactive mode:
+
+The `--agent` flag (available in prompt mode, `-p`) selects a custom agent for the session, including agents provided by CLI extensions when extensions are enabled:
+
+```bash
+copilot -p "Review the security of this endpoint" --agent security-reviewer
+```
+
+This is useful in automated pipelines where you want to run a prompt using a specific custom agent profile rather than the default assistant.
 
 **Browser-based OAuth login**: `copilot login` defaults to the browser (web) flow on local interactive terminals. A browser tab opens, you authenticate with GitHub, and the CLI is authorized without typing a device code. On remote or headless terminals (SSH sessions, CI), device code remains the default. You can force a specific flow with `--web-flow` or `--device-code`, or choose interactively with the `/login` command:
 
