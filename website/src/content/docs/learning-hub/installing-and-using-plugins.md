@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-03
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -160,6 +160,8 @@ To automatically register an additional marketplace for everyone working in a re
 With this in place, team members automatically get the `my-org-plugins` marketplace available without running a separate `marketplace add` command.
 
 **Managed plugin assignments with `defaultEnabled`**: Organization administrators can publish plugins with a `state` of `"defaultEnabled"` in their marketplace. When a user syncs from a marketplace that includes such assignments, those plugins are automatically installed and activated — without requiring each user to explicitly run `plugin install`. User overrides (manual disables) are preserved; if a user has explicitly disabled a plugin, `defaultEnabled` respects that choice and does not re-enable it. This is useful for deploying a standard toolset to your whole organization without requiring individual opt-in.
+
+**Team-level plugin customizations (GA)**: GitHub team maintainers and organization owners can select approved Agent Plugins as **team defaults** directly from the GitHub.com Teams settings page. Assigned plugins appear for all team members automatically — no `plugin install` command needed. This is distinct from org-wide `defaultEnabled` assignments: team customizations are managed at the team level, so a frontend team can get a React toolkit while a backend team gets different defaults, without org-wide changes.
 
 **Auto-updating team marketplaces**: Set `"autoUpdate": true` on an `extraKnownMarketplaces` entry to have that marketplace's plugins update automatically at the start of each session, without requiring a manual `copilot plugin marketplace update` or `copilot plugin update`:
 
