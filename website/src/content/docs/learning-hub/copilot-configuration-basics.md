@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -860,6 +860,15 @@ copilot --no-sandbox -p "Set up development environment with system tools"
 
 These flags apply only to the current invocation — your persisted sandbox preference remains unchanged.
 
+The `--extension-preload` flag loads a trusted Node.js module before extensions start in the current session. It is repeatable — specify it multiple times to preload several modules:
+
+```bash
+copilot --extension-preload ./my-extension-module.js
+copilot --extension-preload ./module-a.js --extension-preload ./module-b.js
+```
+
+This is useful when you need to inject custom initialization logic, patch extension APIs, or load shared utilities before any plugin or extension code runs in the session.
+
 The `--host-allow-session-creation` flag lets remote clients create sessions on a CLI host for a single launch, without permanently changing the saved remote-session setting:
 
 ```bash
@@ -1119,7 +1128,7 @@ This section collects settings and behaviors that **changed or were renamed** in
 - **Assisted Permissions no longer requires experimental mode.** Earlier releases required experimental features to be enabled before you could use Assisted permission mode. It is now available to all users directly from `/permissions`.
 - **Ctrl+D no longer queues messages.** It now uses its default terminal behavior; use **Ctrl+Q** or **Ctrl+Enter** to queue a message instead.
 - **The CLI's command-line parser was rewritten** (moving off Commander to a Rust-based grammar). As a result, some error and help wording changed, `copilot login --host` now works correctly, and `--max-autopilot-continues` no longer accepts scientific notation as a value.
-- **`--remote` and `--no-remote` startup flags were retired.** These flags no longer work. Use the clearer `--host` and `--connect` flags instead when you need to control how the CLI starts or connects in hosted or remote contexts.
+- **The `--remote`, `--no-remote`, `--remote-export`, and `--no-remote-export` startup flags were temporarily removed and then restored in v1.0.120.** On v1.0.120 and later, these flags work again. If you are on a release between the removal and v1.0.120, use `/remote` and `/remote off` from inside a session to control remote access.
 - **Model availability changes over time.** The model picker periodically retires older models; if a model you previously pinned in a custom agent or config disappears from `/model`, switch to a current model or a [family alias](#model-picker) instead.
 
 ## Common Questions
