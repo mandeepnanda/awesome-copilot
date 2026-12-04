@@ -3,8 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
-relatedArticles:
+lastUpdated: 2026-12-04
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
   - ./automating-with-hooks.md
@@ -159,6 +158,10 @@ To automatically register an additional marketplace for everyone working in a re
 
 With this in place, team members automatically get the `my-org-plugins` marketplace available without running a separate `marketplace add` command.
 
+**Managed plugin assignments with `defaultEnabled`**: Organization administrators can publish plugins with a `state` of `"defaultEnabled"` in their marketplace. When a user syncs from a marketplace that includes such assignments, those plugins are automatically installed and activated — without requiring each user to explicitly run `plugin install`. User overrides (manual disables) are preserved; if a user has explicitly disabled a plugin, `defaultEnabled` respects that choice and does not re-enable it. This is useful for deploying a standard toolset to your whole organization without requiring individual opt-in.
+
+**Team-level plugin customizations (GA)**: GitHub team maintainers and organization owners can select approved Agent Plugins as **team defaults** directly from the GitHub.com Teams settings page. Assigned plugins appear for all team members automatically — no `plugin install` command needed. This is distinct from org-wide `defaultEnabled` assignments: team customizations are managed at the team level, so a frontend team can get a React toolkit while a backend team gets different defaults, without org-wide changes.
+
 **Auto-updating team marketplaces**: Set `"autoUpdate": true` on an `extraKnownMarketplaces` entry to have that marketplace's plugins update automatically at the start of each session, without requiring a manual `copilot plugin marketplace update` or `copilot plugin update`:
 
 ```json
@@ -197,6 +200,21 @@ Pinning to a SHA guarantees that everyone on the team installs plugins from exac
 - **Change control** — review and approve plugin updates before rolling them out team-wide
 - **Stability** — prevent breaking changes in upstream marketplaces from impacting your team without notice
 
+You can also target a specific branch or tag using the `ref` field, or point at a subdirectory within a repository using `git-subdir`. These options let you structure a monorepo where plugins live alongside other code without requiring a dedicated repository per marketplace:
+
+```json
+{
+  "extraKnownMarketplaces": [
+    {
+      "name": "my-org-plugins",
+      "source": "my-org/internal-plugins",
+      "ref": "v2",
+      "git-subdir": "plugins/copilot"
+    }
+  ]
+}
+```
+
 ## Installing Plugins
 
 ### From Copilot CLI
@@ -213,7 +231,18 @@ Or from an interactive session:
 /plugin install database-data-management@awesome-copilot
 ```
 
-> **Deprecation notice**: Installing plugins directly from a GitHub repository URL, raw URL, or local file path (e.g., `copilot plugin install github/awesome-copilot`) is deprecated and will be removed in a future release. Use marketplace-based installation instead.
+### From HTTPS ZIP Archives
+
+Plugins can also be installed directly from HTTPS ZIP archive URLs. You can optionally provide a SHA-256 hash to verify the archive's integrity before installation:
+
+```bash
+copilot plugin install https://example.com/my-plugin.zip
+copilot plugin install https://example.com/my-plugin.zip --sha256 abc123...
+```
+
+The `--sha256` flag ensures the downloaded archive matches the expected hash — if the hash doesn't match, installation is aborted. This is useful for pinning a specific plugin release when no marketplace is available, or for air-gapped environments that serve plugins from an internal HTTPS server.
+
+> **Deprecation notice**: Installing plugins directly from a GitHub repository URL, raw URL, or local file path (e.g., `copilot plugin install github/awesome-copilot`) is deprecated and will be removed in a future release. Use marketplace-based installation or HTTPS ZIP archives instead.
 
 ### From VS Code
 

@@ -3,7 +3,7 @@ title: 'Using the Copilot Coding Agent'
 description: 'Learn how to use GitHub Copilot coding agent to autonomously work on issues, generate pull requests, and automate development tasks.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-05-13
+lastUpdated: 2026-12-03
 estimatedReadingTime: '12 minutes'
 tags:
   - coding-agent
@@ -373,7 +373,7 @@ Since v1.0.47, `--resume` also surfaces **cloud agent sessions that haven't yet 
 
 ## Compatibility and Migration Notes
 
-- **The `--remote` and `--no-remote` startup flags were retired.** Use the `/remote` slash commands from inside a session instead; remote launch options now use clearer hosting and connection flags.
+- **The `--remote`, `--no-remote`, `--remote-export`, and `--no-remote-export` startup flags were temporarily removed and then restored in v1.0.120.** If you are on a release between the removal and v1.0.120, use the `/remote` slash commands from inside a session to control remote control. On v1.0.120 and later, the launch flags work again alongside the slash commands.
 
 ## Hooks and the Coding Agent
 
