@@ -3,7 +3,7 @@ title: '05 · Automate Repetitive Tasks'
 description: 'Mirror the source chapter on skills that load automatically for repeated GitHub Copilot CLI workflows.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-07-03
+lastUpdated: 2026-12-04
 ---
 
 ![Chapter 05: Skills System](/images/learning-hub/copilot-cli-for-beginners/05/chapter-header.png)
@@ -62,7 +62,9 @@ Learn what skills are, why they matter, and how they differ from agents and MCP.
    copilot
    > /skills list
    ```
-   This shows all skills Copilot can find in your project and personal folders.
+   This shows all skills Copilot can find, including any **built-in skills** that ship with the CLI itself, plus skills from your project and personal folders.
+
+   > 💡 **Built-in skills**: Copilot CLI includes `customize-cloud-agent`, a skill that helps you configure the environment where the Copilot cloud agent runs. Run `/skills list` to see which skills are available in your session.
 
 2. **Look at a real skill file:** Check out our provided [code-checklist SKILL.md](https://github.com/github/copilot-cli-for-beginners/blob/main/.github/skills/code-checklist/SKILL.md) to see the pattern. It's just YAML frontmatter plus markdown instructions.
 
@@ -97,7 +99,7 @@ copilot
 
 While auto-triggering is the primary way skills work, you can also **invoke skills directly** using their name as a slash command:
 
-```bash
+```
 > /generate-tests Create tests for the user authentication module
 
 > /code-checklist Check books.py for code quality issues
@@ -111,7 +113,7 @@ This gives you explicit control when you want to ensure a specific skill is used
 
 You can invoke **more than one skill in a single message**, and the skill slash command can appear anywhere in your prompt — not just at the beginning. This is handy when you want two different checks done in one go:
 
-```bash
+```
 > Check @samples/book-app-project/book_app.py with /code-checklist and also run /generate-tests for it
 
 > Review the auth module /security-audit then /code-checklist the result
@@ -131,7 +133,7 @@ Copilot will apply each named skill in the same response, saving you from sendin
 
 You can ask Copilot directly:
 
-```bash
+```
 > What skills did you use for that response?
 
 > What skills do you have available for security reviews?
@@ -174,7 +176,7 @@ copilot
 
 Or you write a long prompt every time:
 
-```bash
+```
 > Review this code checking for bare except clauses, missing type hints,
 > mutable default arguments, missing context managers for file I/O,
 > functions over 50 lines, print statements in production code...
@@ -512,7 +514,7 @@ Once you're in an interactive Copilot session, use `/skills` (or its shortcut `/
 | Command | What It Does |
 |---------|--------------|
 | `/skills list` | Show all installed skills |
-| `/skills info <name>` | Get details about a specific skill |
+| `/skills get <name>` | Get details about a specific skill |
 | `/skills add <name>` | Enable a skill (from a repository or marketplace) |
 | `/skills remove <name>` | Disable or uninstall a skill |
 | `/skills reload` | Reload skills after editing SKILL.md files |
@@ -544,7 +546,7 @@ Available skills:
 - code-checklist: Team code quality checklist
 ...
 
-> /skills info security-audit
+> /skills get security-audit
 
 Skill: security-audit
 Source: Project
