@@ -3,10 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-03
-estimatedReadingTime: '10 minutes'
-tags:
-  - configuration
+lastUpdated: 2026-12-04
   - setup
   - fundamentals
 relatedArticles:
@@ -434,6 +431,7 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `fusionTier` | Sets the Fusion compute tier (`low`, `medium`, `high`, `max`) used when the managed `fusion` model is active in Auto mode |
 | `showTimelineTimestamps` | Show start times, end times, and elapsed durations on timeline items |
 | `env` | Set environment variables for every process Copilot starts — shell commands, local LSP and MCP servers, hooks, and extensions — with or without the sandbox |
+| `transparentBackground` | Keep your terminal's background color and transparency when using the GitHub theme — useful when your terminal has a custom background or transparency that the GitHub theme would otherwise replace |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 
@@ -471,6 +469,14 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 ```
 
 When you leave plan mode, the CLI automatically reverts to your session model. This pairing works well with repository model pinning — you can enforce a high-quality model for implementation while allowing a lighter model during exploration and planning.
+
+**Blind model evaluation**: Use `--blind` with `--model` to hide the selected model name in the terminal during blind evaluations. This is useful when running model comparisons where you want to assess quality without being influenced by which model you are testing:
+
+```bash
+copilot --model claude-sonnet-4.6 --blind "Review this code for correctness"
+```
+
+The model still runs normally — only the name is hidden from the terminal display.
 
 ### CLI Session Commands
 
@@ -622,6 +628,8 @@ The `/every` command (also available as `/loop`) schedules a recurring prompt to
 ```
 
 The interval can be specified in seconds (`s`), minutes (`m`), or hours (`h`), and both commands can invoke other slash commands as their payload. To see and manage all your scheduled prompts, use `/every` with no argument — it opens the schedule manager. To cancel a running schedule, use `/every stop` or **Ctrl+C**.
+
+When **Auto** is selected as your model, `/after`, `/every`, and `/loop` also accept **natural-language schedules** — you can type descriptions like "every morning", "in 30 minutes", or "daily at 9am" instead of a numeric interval. This requires Auto mode because the scheduling logic uses the model to interpret the natural-language time expression.
 
 > **Experimental**: `/every`, `/loop`, and `/after` are part of the experimental feature set. They appear in the `/experimental` slash command list — enable experimental features if they are not already visible in your current session.
 
@@ -869,6 +877,8 @@ copilot --extension-preload ./module-a.js --extension-preload ./module-b.js
 
 This is useful when you need to inject custom initialization logic, patch extension APIs, or load shared utilities before any plugin or extension code runs in the session.
 
+**Extension trust scope**: When you install a user extension and are prompted to approve it, you can choose to trust it **once for all repositories and folders**, or only **for folders under the current location's parent**. This avoids having to approve the same trusted extension every time you switch to a different project.
+
 The `--host-allow-session-creation` flag lets remote clients create sessions on a CLI host for a single launch, without permanently changing the saved remote-session setting:
 
 ```bash
@@ -1042,7 +1052,11 @@ The `assistedApprovalInstructions` setting lets you supply your own guidance to 
 
 > **Autopilot + Assisted Permissions**: When Autopilot mode is active and Assisted Permissions is the current permission mode, the agent no longer pauses for permission prompts — the Assisted judge handles each tool request automatically without surfacing dialogs. Risky actions the judge declines are reported in the session output, letting the agent try an alternative approach without blocking. This means you can run long Autopilot sessions with the safety net of the Assisted judge without any manual intervention.
 
+> **Plan mode + Assisted Permissions**: In plan mode, Assisted Permissions no longer treats a request to make changes (such as creating a Git branch) as approval to proceed. Each action is still evaluated individually by the judge. This prevents the planning phase from silently accumulating approvals — if you switch from plan mode to implementation, the judge re-evaluates each tool call from scratch.
+
 > **Note**: The separate **auto allow-all** mode (activated with `/allow-all auto`) still requires experimental features to be enabled. Assisted Permissions and auto allow-all are two different modes: Assisted asks for confirmation on risky actions, while auto allow-all approves everything.
+
+> **Git branch and tag commands**: Commands that create, modify, or delete Git branches or tags follow normal shell approval rules — they are no longer treated as read-only. If you have saved approvals that previously covered these commands, you may be prompted again after updating.
 
 ### Enterprise-Managed Feature Flags
 
