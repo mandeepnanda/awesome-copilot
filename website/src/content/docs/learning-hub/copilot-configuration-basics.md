@@ -792,6 +792,8 @@ The `/allow-all` command (also accessible as `/yolo`) enables autopilot mode, wh
 
 > **ACP clients**: ACP clients can also toggle allow-all mode programmatically via session configuration, without issuing a slash command. This is useful for automated pipelines that drive Copilot CLI through the ACP protocol.
 
+> **Organization policy — allow-all with mandatory sandbox**: Organizations can configure a policy that permits allow-all mode only when the OS-level sandbox is enforced, while keeping external tools (MCP servers, browser use, etc.) separately authorized. When this policy is active, `/allow-all on` works normally as long as the sandbox is enabled — if the sandbox is turned off, allow-all is blocked. This lets admins give teams the speed of autonomous mode while ensuring sandboxed containment of shell commands. Contact your organization administrator if you see a policy restriction on allow-all usage.
+
 The `/autopilot` command is a quick in-session toggle that switches between **interactive mode** (where the agent pauses to ask for confirmation before tool use) and **autopilot mode** (where it runs autonomously). Unlike `/allow-all` which specifically controls whether tool permissions are required, `/autopilot` toggles the overall agent mode:
 
 ```
