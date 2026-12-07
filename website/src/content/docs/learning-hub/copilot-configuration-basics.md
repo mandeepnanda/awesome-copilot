@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-04
+lastUpdated: 2026-12-07
   - setup
   - fundamentals
 relatedArticles:
@@ -701,6 +701,8 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Background running tasks**: Press **Ctrl+X → B** to move the current running task or shell command to the background. The task continues executing while you can type a new message or review earlier output. This is useful for long-running commands where you want to interact with the agent while waiting for the result.
 
+**Switch transcript view**: Press **Ctrl+X → R** to toggle between the focused timeline (showing only the current context) and the full chronological transcript of everything in the session. This is useful when you want to scroll back through the full session history without losing your place in the focused view.
+
 **Shell command history in normal mode**: The **↑/↓** arrow keys and **Ctrl+R** reverse search include past shell commands (commands run with `!`) while you are in normal (non-shell) input mode, so you can recall and re-run a shell command without switching into shell mode first — useful for quickly repeating a build, test, or diagnostic command from earlier in the session.
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
@@ -995,11 +997,14 @@ Component-specific list and enable/disable commands are the current way to manag
 
 ```bash
 copilot instruction list         # list currently loaded instructions
-copilot lsp list                 # list currently loaded LSP servers
+copilot lsp list                 # list currently loaded LSP servers (shows project-configured
+                                 # server when it overrides a user-configured one with the same name)
 copilot plugin enable my-plugin  # enable a specific plugin
 copilot mcp disable my-server    # disable a specific MCP server
 copilot skill enable my-skill    # enable a specific skill
 ```
+
+`copilot skill remove <name>` removes any project skill that `copilot skill list` shows, including skills stored in `.agents/skills/`, `.claude/skills/`, and the current directory's own `.github/skills/`. Previously this command only looked in one location and could fail with "No custom, personal, or project skill found" even when the skill existed elsewhere.
 
 See [Compatibility and Migration Notes](#compatibility-and-migration-notes) if you have scripts using the older cross-kind `copilot plugins` flags.
 
@@ -1010,13 +1015,15 @@ copilot --trust-folder -p "Summarize this repo"   # trust the folder for a one-o
 copilot --disable-client-telemetry                # turn off client telemetry uploads
 ```
 
-### The `/config` Sidebar
+### The `/config` Dashboard
 
-Run `/config` to open a dedicated sidebar configuration screen inside the CLI, giving you a browsable view of your active settings without leaving the terminal session or hand-editing `config.json`:
+`/config` and `/settings` share the same unified settings dashboard — either command opens the same screen. Run `/config` to browse all active settings without leaving the terminal session or hand-editing `config.json`:
 
 ```
 /config
 ```
+
+The theme picker is accessible as `/config theme` or `/settings theme`, and both open the same live-preview picker for choosing your terminal color theme.
 
 ### Sandbox Network Allow/Deny Rules
 
