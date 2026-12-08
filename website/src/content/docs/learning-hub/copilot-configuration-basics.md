@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
   - setup
   - fundamentals
 relatedArticles:
@@ -545,6 +545,8 @@ With the sidebar open, you can see all running and backgrounded sessions in a sp
 **Automatic terminal resume (OSC 7577)**: Copilot CLI automatically resumes a saved local session when a terminal that supports the Program Resume Protocol (OSC 7577) restarts. If your terminal closes unexpectedly or you reopen a terminal window, Copilot picks up where you left off without requiring a manual `--resume`. Supported in terminals that implement OSC 7577, such as WezTerm.
 
 **Session management tools and @mentions**: When you opt in to session management tools in `/settings`, a set of built-in session-management tools (`list_sessions`, `switch_session`, etc.) becomes available to the agent, letting it coordinate across sessions programmatically during complex multi-session workflows. You can also enable **@mention support for local sessions** — once opted in, active local sessions appear in the `@mention` picker so you can reference them directly in prompts (for example, `@my-backend-session`) to send cross-session messages or query another session's context. Both features are opt-in; enable them in `/settings` under **Sessions**.
+
+**Programmatic tool calling**: Opt in to programmatic tool calling in `/settings`. When enabled, models that support it can call tools in a structured, machine-readable format rather than via natural-language-encoded calls. This can improve reliability for complex multi-tool workflows. It is off by default; changes take effect after restarting Copilot CLI.
 
 The `/rewind` command opens a timeline picker that lets you roll back the conversation to any earlier point in history. You can also trigger it by pressing **double-Esc**:
 
