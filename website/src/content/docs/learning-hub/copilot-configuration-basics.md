@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-09
   - setup
   - fundamentals
 relatedArticles:
@@ -476,7 +476,12 @@ When you leave plan mode, the CLI automatically reverts to your session model. T
 copilot --model claude-sonnet-4.6 --blind "Review this code for correctness"
 ```
 
-The model still runs normally — only the name is hidden from the terminal display.
+The model still runs normally — only the name is hidden from the terminal display. Set `COPILOT_BLIND_MODEL_LABEL` to show a custom label instead of the default "Model hidden" text — useful when you want to distinguish multiple blind sessions with meaningful identifiers:
+
+```bash
+export COPILOT_BLIND_MODEL_LABEL="Candidate A"
+copilot --model claude-sonnet-4.6 --blind "Review this code"
+```
 
 ### CLI Session Commands
 
@@ -707,9 +712,17 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Shell command history in normal mode**: The **↑/↓** arrow keys and **Ctrl+R** reverse search include past shell commands (commands run with `!`) while you are in normal (non-shell) input mode, so you can recall and re-run a shell command without switching into shell mode first — useful for quickly repeating a build, test, or diagnostic command from earlier in the session.
 
-**Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
+**Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration). Images up to 20 MiB are supported.
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Voice dictation also works for free-text responses when Copilot asks you a question mid-session. Set `voice.language` in your settings to tell the dictation engine which language to expect rather than relying on automatic detection — useful when you work in a non-English language or when auto-detection produces errors:
+
+```json
+{
+  "voice": {
+    "language": "fr-FR"
+  }
+}
+```
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
@@ -903,6 +916,30 @@ This is useful when you want to temporarily open the host to a remote client (fo
 
 **`sandbox.userPolicy.filesystem.enumeratePaths` (Windows)**: On Windows, you can grant sandboxed processes the ability to list (enumerate) a directory without granting full read access to its files. Set this in `settings.json` to a list of directory paths that sandboxed commands may enumerate. This is useful for tooling that needs to discover project structure without reading file contents — for example, build tools that scan for source directories before reading individual files.
 
+**`sandbox.userPolicy.filesystem.platforms`**: Set sandbox filesystem rules separately per operating system (Windows, Linux, macOS) using `sandbox.userPolicy.filesystem.platforms` in your CLI settings. This lets you define different allow/deny rules for each OS in a single shared config — useful when your project's setup scripts access different paths depending on the platform:
+
+```json
+{
+  "sandbox": {
+    "userPolicy": {
+      "filesystem": {
+        "platforms": {
+          "windows": {
+            "allow": ["C:/tools/**"]
+          },
+          "linux": {
+            "allow": ["/usr/local/bin/**"]
+          },
+          "macos": {
+            "allow": ["/opt/homebrew/**"]
+          }
+        }
+      }
+    }
+  }
+}
+```
+
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
 
 The `--attachment` flag (available in prompt mode, `-p`) lets you attach files — images or native documents — to the initial prompt in non-interactive mode:
@@ -1084,6 +1121,8 @@ Administrators can enable or disable specific built-in Copilot features across t
 ```
 
 This disables Browser Use for all sessions, including sessions already in progress when the policy change takes effect. Users in organizations where this is disabled will not see Browser Use as an available tool.
+
+**Computer Use on Linux**: Computer Use — which lets Copilot control a desktop application or browser by simulating mouse and keyboard input — is now available on Linux in addition to macOS and Windows. On Linux, it turns on the desktop's accessibility setting (and leaves it on after the session), starts apps under XWayland when running on a Wayland compositor, and when running as root it starts Chromium without its browser-level sandbox. Users in organizations where `features.browserUse` is disabled will also have Computer Use blocked, since both features share the same policy flag.
 
 ### Enterprise-Managed Shell Permission Rules
 
