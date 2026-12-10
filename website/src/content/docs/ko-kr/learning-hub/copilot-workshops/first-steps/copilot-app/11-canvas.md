@@ -43,8 +43,8 @@ lastUpdated: 2026-10-05
 
 ## 요약 및 다음 단계
 
-시각적 공유 화면을 사용하여 에이전트 세션을 시작했습니다. [레슨 12: 복습 및 다음 단계][next-lesson]를 계속 진행합니다.
+시각적 공유 화면을 사용하여 에이전트 세션을 시작했습니다. [레슨 12: GitHub Pages로 배포하기][next-lesson]를 계속 진행합니다.
 
 [canvas-gallery]: https://awesome-copilot.github.com/extensions/
 [kanban-extension]: https://awesome-copilot.github.com/extension/accessibility-kanban/
-[next-lesson]: /ko-kr/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/
+[next-lesson]: /ko-kr/learning-hub/copilot-workshops/first-steps/copilot-app/12-deploy-pages/

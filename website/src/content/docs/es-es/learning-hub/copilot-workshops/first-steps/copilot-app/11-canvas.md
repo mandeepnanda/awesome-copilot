@@ -43,8 +43,8 @@ El Canvas ofrece una forma visual de seleccionar y comenzar el trabajo mientras 
 
 ## Resumen y pasos siguientes
 
-Has utilizado un espacio visual compartido para iniciar una sesión de agente. Continúa con la [lección 12: Repaso y pasos siguientes][next-lesson].
+Has utilizado un espacio visual compartido para iniciar una sesión de agente. Continúa con la [lección 12: Publicar con GitHub Pages][next-lesson].
 
 [canvas-gallery]: https://awesome-copilot.github.com/extensions/
 [kanban-extension]: https://awesome-copilot.github.com/extension/accessibility-kanban/
-[next-lesson]: /es-es/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/
+[next-lesson]: /es-es/learning-hub/copilot-workshops/first-steps/copilot-app/12-deploy-pages/

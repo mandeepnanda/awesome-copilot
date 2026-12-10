@@ -43,8 +43,8 @@ Canvas 提供可视化的方式来选择并开始工作，同时让智能体始�
 
 ## 总结与后续步骤
 
-已经通过共享的可视化界面启动智能体会话。继续学习[第 12 课：回顾与后续步骤][next-lesson]。
+已经通过共享的可视化界面启动智能体会话。继续学习[第 12 课：使用 GitHub Pages 部署][next-lesson]。
 
 [canvas-gallery]: https://awesome-copilot.github.com/extensions/
 [kanban-extension]: https://awesome-copilot.github.com/extension/accessibility-kanban/
-[next-lesson]: /zh-cn/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/
+[next-lesson]: /zh-cn/learning-hub/copilot-workshops/first-steps/copilot-app/12-deploy-pages/
