@@ -109,6 +109,12 @@ export default defineConfig({
   integrations: [react(), sitemap(), pagefindResources()],
   redirects: {
     ...workshopRedirects,
+    "/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
+    "/es-es/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/es-es/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
+    "/ja-jp/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/ja-jp/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
+    "/ko-kr/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/ko-kr/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
+    "/pt-br/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/pt-br/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
+    "/zh-cn/learning-hub/copilot-workshops/first-steps/copilot-app/12-review/": "/zh-cn/learning-hub/copilot-workshops/first-steps/copilot-app/13-review/",
     "/samples/": "/learning-hub/cookbook/",
     "/hooks/": "https://github.com/github/awesome-copilot/tree/main/hooks",
     "/workflows/": "https://github.com/github/awesome-copilot/tree/main/workflows",
