@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-09
+lastUpdated: 2026-12-10
   - setup
   - fundamentals
 relatedArticles:
@@ -878,6 +878,15 @@ copilot --autopilot --max-autopilot-continues 10 "Refactor the authentication mo
 
 Set it higher for long-running tasks, or lower for tasks where you want more frequent checkpoints. Setting it to `0` disables automatic continuation entirely.
 
+The `--fusion-tier` and `--auto-tier` flags let you choose a Copilot Fusion compute tier when launching the CLI in ACP (Agent Coordination Protocol) mode. This is useful for CI/CD pipelines or integrating tools that drive Copilot via ACP and need to control the resource tier from the command line rather than through settings:
+
+```bash
+copilot --fusion-tier max    # lock to the max Fusion tier for this session
+copilot --auto-tier          # let the CLI pick the tier automatically
+```
+
+These flags only take effect in ACP mode — in interactive sessions, use the `/model` picker to select a Fusion tier.
+
 The `--sandbox` and `--no-sandbox` flags turn the OS-level shell sandbox on or off for the current session only, without permanently changing your saved sandbox setting. This is useful with `-p` (prompt mode) when you need to temporarily adjust sandbox behavior for a specific automated task:
 
 ```bash
@@ -897,6 +906,8 @@ copilot --extension-preload ./module-a.js --extension-preload ./module-b.js
 This is useful when you need to inject custom initialization logic, patch extension APIs, or load shared utilities before any plugin or extension code runs in the session.
 
 **Extension trust scope**: When you install a user extension and are prompted to approve it, you can choose to trust it **once for all repositories and folders**, or only **for folders under the current location's parent**. This avoids having to approve the same trusted extension every time you switch to a different project.
+
+**Auto-launch for trusted extensions**: Built-in extensions, trusted project extensions, repository-enabled plugin extensions, managed extensions, and SDK-host extensions launch automatically without a per-session approval prompt. Only extensions outside these trusted categories (such as newly installed user extensions from unknown sources) show an approval prompt. This reduces friction for the extensions your team has already vetted while keeping security prompts for unknown additions.
 
 The `--host-allow-session-creation` flag lets remote clients create sessions on a CLI host for a single launch, without permanently changing the saved remote-session setting:
 
@@ -939,6 +950,8 @@ This is useful when you want to temporarily open the host to a remote client (fo
   }
 }
 ```
+
+You can also use `/sandbox` to **view and edit** filesystem rules for a specific OS target — Windows, Linux, macOS, or all platforms — without affecting rules for the other targets. This is useful when you need to tweak macOS allow rules on a macOS machine without accidentally changing your Linux or Windows rules:
 
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
 
