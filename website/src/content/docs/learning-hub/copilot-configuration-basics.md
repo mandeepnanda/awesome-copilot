@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-10
+lastUpdated: 2026-12-11
   - setup
   - fundamentals
 relatedArticles:
@@ -532,6 +532,13 @@ The `/session delete` command removes sessions you no longer need:
 ```
 
 You can also press **x** on a highlighted session in the session picker (`--resume`) to delete it directly from the list.
+
+The `copilot sessions list` subcommand lists your local or remote sessions without opening the interactive CLI. Use `--json` for machine-readable output in scripts or CI pipelines:
+
+```bash
+copilot sessions list              # list all sessions in human-readable form
+copilot sessions list --json       # output sessions as JSON for scripting
+```
 
 In the session picker, press **`s`** to cycle the sort order: relevance, last used, created, or name. The picker also shows the branch name and idle/in-use status for each session.
 
@@ -1117,7 +1124,7 @@ The `assistedApprovalInstructions` setting lets you supply your own guidance to 
 
 > **Note**: The separate **auto allow-all** mode (activated with `/allow-all auto`) still requires experimental features to be enabled. Assisted Permissions and auto allow-all are two different modes: Assisted asks for confirmation on risky actions, while auto allow-all approves everything.
 
-> **Git branch and tag commands**: Commands that create, modify, or delete Git branches or tags follow normal shell approval rules — they are no longer treated as read-only. If you have saved approvals that previously covered these commands, you may be prompted again after updating.
+> **Assisted Permissions scoping**: Assisted Permissions correctly scopes approvals to what was asked. Approving a file listing operation (such as `ls`) does not carry over as permission to delete files in that directory. Each type of operation is evaluated independently.
 
 ### Enterprise-Managed Feature Flags
 

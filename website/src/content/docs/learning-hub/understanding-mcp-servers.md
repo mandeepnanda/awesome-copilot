@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-09
+lastUpdated: 2026-12-11
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -112,7 +112,11 @@ You can also install a specific server by name directly:
 /mcp install @modelcontextprotocol/server-postgres
 ```
 
+**Registry in non-GitHub repositories**: MCP registry search and install work in repositories hosted outside GitHub, including Azure DevOps. The registry is not tied to your repository host.
+
 **URL variable substitution**: Some registry servers advertise URL variables in their manifest (for example, a base URL or region endpoint). When you install such a server, `/mcp search` and `/mcp install` prompt you to enter values for each variable before writing the config — the CLI substitutes your values into the server's URL and args automatically, so you never need to hand-edit the resulting JSON entry.
+
+**Inspecting connectors**: Press `i` on a server in `/config mcp` to view its documentation and the upstream MCP endpoints it exposes, without leaving the configuration screen.
 
 This guided flow is the recommended way to add new MCP servers, especially for servers that require multiple configuration values.
 
@@ -377,6 +381,7 @@ This is a development aid; leave it unset in normal use.
 ## Best Practices
 
 - **Principle of least privilege**: Only give MCP servers the minimum access they need. Use read-only database connections for analysis agents.
+- **MCP secrets are isolated**: Stored MCP secrets (tokens, credentials) are only accessible to servers you have configured directly in your user settings. MCP servers loaded from repository plugins or project agents cannot access your stored secrets — they can only use credentials explicitly provided in their own configuration.
 - **Keep secrets out of config files**: Use `${input:variableName}` for API keys and connection strings, or load from environment variables.
 - **Document your servers**: Add comments or a README explaining which MCP servers your project uses and why.
 - **Version control carefully**: Commit `.mcp.json` or `.vscode/mcp.json` for shared server configurations, but use `.gitignore` for any files containing credentials.
@@ -413,7 +418,7 @@ A: There's no hard limit, but each server is a running process. Configure only t
 
 **Q: I'm using an Azure DevOps repository. Will the GitHub MCP server interfere?**
 
-A: No. Copilot CLI automatically detects Azure DevOps repositories and disables the built-in GitHub MCP server for those sessions. This prevents irrelevant GitHub API calls when your project is hosted on Azure DevOps. Other MCP servers you have configured are unaffected.
+A: No. Copilot CLI automatically detects Azure DevOps repositories and disables the built-in GitHub MCP server for those sessions. This prevents irrelevant GitHub API calls when your project is hosted on Azure DevOps. Other MCP servers you have configured are unaffected. The MCP registry (`/mcp registry`, `/mcp search`) also works in Azure DevOps and other non-GitHub repositories — you can browse and install registry servers regardless of your repository host.
 
 ## Running Copilot CLI as a Headless Server
 
