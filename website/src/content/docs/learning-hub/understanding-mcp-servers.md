@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-11
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -72,6 +72,8 @@ MCP servers are configured per-workspace. GitHub Copilot CLI discovers server de
 
 > **Security**: Workspace MCP servers are loaded **only after folder trust is confirmed**. If you haven't explicitly trusted a folder, servers defined in its config files won't start — protecting you from malicious MCP server configurations in untrusted repositories.
 
+> **Working directory for local MCP servers**: By default, local MCP server processes start in the CLI session's working directory. If your MCP servers need a different root — for example, a monorepo root different from where you launched the CLI — set the `COPILOT_SESSION_CWD` environment variable. Relative `cwd` values and path arguments in server configs are expanded relative to `COPILOT_SESSION_CWD` when it is set, letting you share a single config across team members regardless of where they launch the CLI.
+
 Example `.mcp.json` or `.vscode/mcp.json`:
 
 ```json
@@ -110,6 +112,12 @@ You can also install a specific server by name directly:
 /mcp install @modelcontextprotocol/server-postgres
 ```
 
+**Registry in non-GitHub repositories**: MCP registry search and install work in repositories hosted outside GitHub, including Azure DevOps. The registry is not tied to your repository host.
+
+**URL variable substitution**: Some registry servers advertise URL variables in their manifest (for example, a base URL or region endpoint). When you install such a server, `/mcp search` and `/mcp install` prompt you to enter values for each variable before writing the config — the CLI substitutes your values into the server's URL and args automatically, so you never need to hand-edit the resulting JSON entry.
+
+**Inspecting connectors**: Press `i` on a server in `/config mcp` to view its documentation and the upstream MCP endpoints it exposes, without leaving the configuration screen.
+
 This guided flow is the recommended way to add new MCP servers, especially for servers that require multiple configuration values.
 
 ### Configuration Fields
@@ -120,9 +128,38 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 
 **env**: Environment variables passed to the server process. Use these for connection strings, API keys, and configuration—never hardcode secrets in the JSON file.
 
+> **Env values are passed literally in interactive sessions**: In an interactive CLI session, values in the `env` field are passed to the MCP server process exactly as written — they are **not** automatically expanded from your host environment. To reference a value from your host environment, use `${NAME}` syntax explicitly:
+>
+> ```json
+> {
+>   "env": {
+>     "DATABASE_URL": "${DATABASE_URL}",
+>     "API_KEY": "${MY_API_KEY}"
+>   }
+> }
+> ```
+>
+> Without the `${NAME}` reference, the literal string (for example `"${DATABASE_URL}"` vs a hardcoded value) is what the server receives. This also applies to SDK sessions. Use `${input:variableName}` for values you want VS Code to prompt for at runtime.
+
 **type** (remote servers): The transport type for remote MCP servers (`http` or `sse`). This field can now be omitted — the CLI defaults to `http` when no type is specified, simplifying remote server configuration.
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
+
+**workspaceIndependent** *(optional)*: When set to `true`, tools from eligible local MCP servers become available faster across workspaces — the server is treated as not bound to a specific workspace, so the CLI can reuse it across projects without waiting for workspace-scoped trust and startup steps. Use this for utility servers that don't depend on project-local context (for example, a code formatter or a documentation lookup server):
+
+```json
+{
+  "servers": {
+    "formatter": {
+      "command": "npx",
+      "args": ["-y", "@example/mcp-formatter"],
+      "workspaceIndependent": true
+    }
+  }
+}
+```
+
+Only set `workspaceIndependent: true` on servers whose tools and behavior are genuinely independent of the project you're working in.
 
 ### Allowing MCP Server Instructions
 
@@ -206,6 +243,7 @@ Pagination support means these RPCs work reliably even when a server exposes a l
 Some MCP servers require authentication to connect to protected resources. GitHub Copilot CLI supports several authentication approaches:
 
 - **OAuth**: MCP servers can use the OAuth flow to authenticate with external services. The CLI handles the browser redirect and token storage automatically. This also works when running in ACP (Agent Coordination Protocol) mode.
+- **`oauthScopes` without `oauthClientId`**: You can now set `oauthScopes` for a remote MCP server configuration without also having to specify an `oauthClientId`. This is useful when the server uses Dynamic Client Registration (where a client ID is obtained at runtime) but you still need to request specific OAuth scopes.
 - **`client_credentials` grant type**: For fully headless environments where no browser is available and no user interaction is possible (such as server-to-server automation or CI pipelines), MCP servers can authenticate using the OAuth `client_credentials` grant type. This enables machine-to-machine authentication without any browser redirect or device code prompt.
 - **Device code flow (RFC 8628)**: When the CLI runs in a **headless or CI environment** where a browser redirect is not possible, it automatically falls back to the device code flow. You'll see a URL and a code to enter on another device to complete authentication.
 - **`/mcp auth`**: If a token expires or you need to switch accounts, run `/mcp auth` inside a session. This opens the re-authentication UI for any OAuth-enabled MCP server and supports account switching. You can re-authenticate without restarting the session.
@@ -321,6 +359,15 @@ You can also open the `/mcp` manager while the agent is working to toggle server
 
 **Toggling servers on and off**: From the `/mcp` list view, you can **enable or disable individual MCP servers** without editing your config file. Select a server in the list and toggle it — disabled servers won't start in future sessions and their tools won't be available to agents. This is useful for temporarily disabling a server that's causing slowdowns or errors without removing it from your configuration entirely.
 
+**Disabling the MCP tool snapshot cache**: By default, Copilot CLI caches each server's tool list (a snapshot) to avoid re-fetching it on every session start. If you're developing or debugging an MCP server and want to force a fresh tool list fetch every time, set `COPILOT_MCP_TOOL_CACHE=0` to turn off the snapshot cache for all servers:
+
+```bash
+export COPILOT_MCP_TOOL_CACHE=0
+copilot
+```
+
+This is a development aid; leave it unset in normal use.
+
 **Common causes and fixes**:
 
 | Symptom | Likely Cause | Fix |
@@ -329,22 +376,25 @@ You can also open the `/mcp` manager while the agent is working to toggle server
 | Auth errors / 401 | Expired or missing API key | Update the `env` field in your config; check `/mcp auth` |
 | Server starts then exits | Server crash | Check stderr output in the warning for the root cause |
 | Server blocked | Organization policy | Contact your admin; switch to an approved server |
+| Stale tool list after update | Tool snapshot cache | Set `COPILOT_MCP_TOOL_CACHE=0` to force a fresh fetch |
 
 ## Best Practices
 
 - **Principle of least privilege**: Only give MCP servers the minimum access they need. Use read-only database connections for analysis agents.
+- **MCP secrets are isolated**: Stored MCP secrets (tokens, credentials) are only accessible to servers you have configured directly in your user settings. MCP servers loaded from repository plugins or project agents cannot access your stored secrets — they can only use credentials explicitly provided in their own configuration.
 - **Keep secrets out of config files**: Use `${input:variableName}` for API keys and connection strings, or load from environment variables.
 - **Document your servers**: Add comments or a README explaining which MCP servers your project uses and why.
 - **Version control carefully**: Commit `.mcp.json` or `.vscode/mcp.json` for shared server configurations, but use `.gitignore` for any files containing credentials.
 - **Test server connectivity**: Verify MCP servers start correctly before relying on them in agent workflows. Use `/mcp show` to check status and read stderr output in any failure warnings.
 - **Use the MCP allowlist (experimental)**: In high-security environments, the `MCP_ALLOWLIST` feature flag lets you validate MCP servers against a configured registry, blocking unrecognized servers from loading. MCP servers that are blocked by the allowlist policy are **hidden from `/mcp show`** to avoid confusion — only permitted servers appear in that view. This is an experimental feature for enterprise environments requiring strict control over which MCP servers are permitted.
 
-### Organization Policy for Third-Party MCP Servers
+### Organization Policy for MCP Servers
 
-GitHub organizations can enforce a policy that restricts which third-party MCP servers members are permitted to use. When this policy is active:
+GitHub organizations can enforce a policy that restricts which MCP servers members are permitted to use. When this policy is active:
 
 - Copilot CLI **enforces** the policy for all users in the organization.
 - A **warning is shown** if a configured MCP server is blocked by the policy, so you know which servers are restricted before expecting them to work.
+- The **built-in GitHub MCP server** is also unavailable when the organization's policy disables MCP servers — it is not exempt from the org-level restriction.
 
 If you see a warning that an MCP server is blocked, contact your organization administrator to find out which servers are on the allowlist, or switch to an approved alternative.
 
@@ -368,12 +418,75 @@ A: There's no hard limit, but each server is a running process. Configure only t
 
 **Q: I'm using an Azure DevOps repository. Will the GitHub MCP server interfere?**
 
-A: No. Copilot CLI automatically detects Azure DevOps repositories and disables the built-in GitHub MCP server for those sessions. This prevents irrelevant GitHub API calls when your project is hosted on Azure DevOps. Other MCP servers you have configured are unaffected.
+A: No. Copilot CLI automatically detects Azure DevOps repositories and disables the built-in GitHub MCP server for those sessions. This prevents irrelevant GitHub API calls when your project is hosted on Azure DevOps. Other MCP servers you have configured are unaffected. The MCP registry (`/mcp registry`, `/mcp search`) also works in Azure DevOps and other non-GitHub repositories — you can browse and install registry servers regardless of your repository host.
+
+## Running Copilot CLI as a Headless Server
+
+You can run Copilot CLI as a headless server inside a container, which lets SDK clients connect to it over TCP without needing the CLI installed locally. This is useful for running the agent in CI jobs, Kubernetes pods, or any environment where you want to isolate the agent runtime from the machine running your application.
+
+A container image is published to the GitHub Container Registry for every Copilot CLI release:
+
+```text
+ghcr.io/github/copilot-cli
+```
+
+### Quick Start
+
+Start the server with a secret that clients must present and a GitHub token for Copilot access:
+
+```sh
+export COPILOT_CONNECTION_TOKEN="$(openssl rand -hex 32)"
+
+docker run --rm \
+  -p 127.0.0.1:4321:4321 \
+  -e COPILOT_CONNECTION_TOKEN \
+  -e COPILOT_GITHUB_TOKEN \
+  ghcr.io/github/copilot-cli:latest
+```
+
+Then connect with any [Copilot SDK](https://github.com/github/copilot-sdk) client. For example, using the Node.js SDK:
+
+```js
+import { CopilotClient, RuntimeConnection } from "@github/copilot-sdk";
+
+const client = new CopilotClient({
+  connection: RuntimeConnection.forUri("localhost:4321", {
+    connectionToken: process.env.COPILOT_CONNECTION_TOKEN,
+  }),
+});
+
+await client.start();
+console.log(await client.ping("hello"));
+await client.stop();
+```
+
+### Key Configuration
+
+| Variable | Description |
+|----------|-------------|
+| `COPILOT_CONNECTION_TOKEN` | Required. Secret clients must present to connect. |
+| `COPILOT_PORT` | Port the server listens on inside the container (default: `4321`). |
+| `COPILOT_GITHUB_TOKEN` | GitHub token used to authenticate with Copilot. |
+
+Mount your project at `/home/copilot/workspace` so the agent can work on it. Mount a volume at `/home/copilot/.copilot` to persist configuration across containers.
+
+The container runs as a non-root user (`copilot`, uid 10001). Bind mounts must be writable by that user. Git is configured to trust the workspace path even when the mounted repository is owned by a different host UID.
+
+> **Security**: Publish the port on loopback (`-p 127.0.0.1:4321:4321`) or an isolated container network. The connection is plain TCP — keep traffic on a trusted network or terminate TLS in front of the container.
+
+Images are published for `linux/amd64` and `linux/arm64`. For builds that must never change, reference the image by digest rather than the mutable `latest` tag. Build provenance attestations are available:
+
+```sh
+gh attestation verify oci://ghcr.io/github/copilot-cli:latest --repo github/copilot-cli
+```
+
+See the [container README](https://github.com/github/copilot-cli/tree/main/container) for full configuration details and build instructions.
 
 ## Next Steps
 
 - **Build Agents**: [Building Custom Agents](../building-custom-agents/) — Create agents that leverage MCP tools
 - **Explore Examples**: Browse the [Agents Directory](../../agents/) for agents built around MCP server integrations
 - **Protocol Deep Dive**: [MCP Specification](https://spec.modelcontextprotocol.io/) — Learn the protocol details for building your own servers
+- **Copilot SDK**: [github/copilot-sdk](https://github.com/github/copilot-sdk) — Build applications that connect to the Copilot agent runtime
 
 ---

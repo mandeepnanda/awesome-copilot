@@ -3,7 +3,7 @@ title: 'Creating Effective Skills'
 description: 'Master the art of writing reusable, shareable skill folders that deliver consistent results across your team.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-12
+lastUpdated: 2026-12-08
 estimatedReadingTime: '9 minutes'
 tags:
   - skills
@@ -385,6 +385,16 @@ copilot skill remove my-skill           # remove an installed skill by name
 You can also run `/skill` (or the existing `/skills`) inside an interactive session to see what's loaded. The `copilot skill` subcommand is the recommended way to install skills that aren't packaged inside a plugin.
 
 > **Breaking change (v1.0.84+)**: `copilot skill add --project` replaces the retired `copilot plugins install --skill --scope project` syntax; the `--scope` spelling is no longer accepted.
+
+**Q: My skill content is being shortened or skipped. How do I fix that?**
+
+A: When a skill's combined content exceeds the prompt budget, Copilot CLI shortens or omits it and warns you in the session. You can raise the limit by setting the `SKILL_CHAR_BUDGET` environment variable before starting the CLI:
+
+```bash
+SKILL_CHAR_BUDGET=50000 copilot
+```
+
+The default is intentionally conservative to leave room for the conversation. Raise it only as far as needed — very large budgets can push other context out of the window. If a skill is frequently hitting the limit, consider splitting it into smaller focused skills or moving large reference material into bundled asset files and referencing them by path in the SKILL.md, so the skill's core instructions stay concise.
 
 **Q: How are skills different from prompts?**
 
