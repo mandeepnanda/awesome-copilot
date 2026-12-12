@@ -3,7 +3,7 @@ title: 'Agents and Subagents'
 description: 'Learn how delegated subagents differ from primary agents, when to use them, and how to launch them in VS Code and Copilot CLI.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-11-13
+lastUpdated: 2026-12-12
 estimatedReadingTime: '9 minutes'
 tags:
   - agents
@@ -224,6 +224,8 @@ When a session is shared, ACP clients (tools like Zed, Neovim plugins, and IDE i
 This is particularly useful in multi-agent workflows where a coordinating agent needs to observe or steer a subordinate session, or when you want to track several long-running background sessions simultaneously.
 
 > **Note**: Session sharing is opt-in by default. Local sessions are not exposed to external management unless you explicitly share them, keeping unrelated sessions private.
+
+**ACP mid-turn follow-up messages**: ACP clients can now send follow-up messages to Copilot during an active turn — the message is delivered to the running turn without cancelling or restarting it. Previously, a message sent while Copilot was working would queue until the turn finished or would interrupt it. This makes it possible to steer or refine a long-running autonomous task mid-flight from an ACP-integrated editor or CI pipeline, without losing progress on the current work.
 
 ## Common questions
 

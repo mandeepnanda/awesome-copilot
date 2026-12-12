@@ -3,8 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-11
-  - setup
+lastUpdated: 2026-12-12
   - fundamentals
 relatedArticles:
   - ./what-are-agents-skills-instructions.md
@@ -715,6 +714,13 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Background running tasks**: Press **Ctrl+X → B** to move the current running task or shell command to the background. The task continues executing while you can type a new message or review earlier output. This is useful for long-running commands where you want to interact with the agent while waiting for the result.
 
+**Background task notifications**: When a background task completes, the CLI notifies you with a brief status update. By default, rapid completion events are batched for up to 1 second so you are not flooded with individual notifications. Set `COPILOT_NOTIFICATION_BATCH_MAX_WAIT_SECONDS` to customize the batch window — set it to `0` to disable batching and receive notifications immediately, or to a larger number to coalesce many rapid completions:
+
+```bash
+export COPILOT_NOTIFICATION_BATCH_MAX_WAIT_SECONDS=3
+copilot
+```
+
 **Switch transcript view**: Press **Ctrl+X → R** to toggle between the focused timeline (showing only the current context) and the full chronological transcript of everything in the session. This is useful when you want to scroll back through the full session history without losing your place in the focused view.
 
 **Shell command history in normal mode**: The **↑/↓** arrow keys and **Ctrl+R** reverse search include past shell commands (commands run with `!`) while you are in normal (non-shell) input mode, so you can recall and re-run a shell command without switching into shell mode first — useful for quickly repeating a build, test, or diagnostic command from earlier in the session.
@@ -958,7 +964,15 @@ This is useful when you want to temporarily open the host to a remote client (fo
 }
 ```
 
-You can also use `/sandbox` to **view and edit** filesystem rules for a specific OS target — Windows, Linux, macOS, or all platforms — without affecting rules for the other targets. This is useful when you need to tweak macOS allow rules on a macOS machine without accidentally changing your Linux or Windows rules:
+You can also use `/sandbox` to **view and edit** filesystem rules for a specific OS target — Windows, Linux, macOS, or all platforms — without affecting rules for the other targets. This is useful when you need to tweak macOS allow rules on a macOS machine without accidentally changing your Linux or Windows rules.
+
+**`/sandbox policy` view**: The `/sandbox policy` subcommand shows a detailed read-only summary of the sandbox configuration currently in effect: which operating system the sandbox runs on, configured filesystem rules organized by OS, and **locked managed rules** listed separately from user-editable rules. This makes it easier to understand exactly which rules apply versus which are enforced by your organization's managed policy and cannot be edited:
+
+```
+/sandbox policy
+```
+
+Use this when debugging sandbox startup failures or when you need to audit what rules are in effect before reporting a problem to your administrator.
 
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
 
@@ -1125,6 +1139,10 @@ The `assistedApprovalInstructions` setting lets you supply your own guidance to 
 > **Note**: The separate **auto allow-all** mode (activated with `/allow-all auto`) still requires experimental features to be enabled. Assisted Permissions and auto allow-all are two different modes: Assisted asks for confirmation on risky actions, while auto allow-all approves everything.
 
 > **Assisted Permissions scoping**: Assisted Permissions correctly scopes approvals to what was asked. Approving a file listing operation (such as `ls`) does not carry over as permission to delete files in that directory. Each type of operation is evaluated independently.
+
+> **Assisted Permissions for git pushes**: When reviewing a `git push`, Assisted Permissions surfaces the verified push destination, the commit SHA being pushed, whether the push is fast-forward (or force-push), ancestry information, and compound-command context — including when pushing to fork remotes. This gives you a richer summary to evaluate before approving a push, reducing the risk of accidentally pushing to the wrong remote or overwriting shared history.
+
+> **Automatic read-only shell approval**: Assisted Permissions can automatically approve certain read-only shell commands without prompting. Shell patterns considered automatically read-only now exclude Bash heredocs, `case` statements, line continuations, ANSI-C quoting, brace ranges, number-base substitutions, parameter-expansion operators, unresolved wildcard options on file utilities, and unsafe PowerShell argument method calls — these go through normal permission review even if they appear in a read-only context. If you notice that a command you expected to auto-approve now prompts for confirmation, this tightened classification is the likely cause.
 
 ### Enterprise-Managed Feature Flags
 
