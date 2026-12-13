@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-11
+lastUpdated: 2026-12-13
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -397,6 +397,8 @@ GitHub organizations can enforce a policy that restricts which MCP servers membe
 - The **built-in GitHub MCP server** is also unavailable when the organization's policy disables MCP servers — it is not exempt from the org-level restriction.
 
 If you see a warning that an MCP server is blocked, contact your organization administrator to find out which servers are on the allowlist, or switch to an approved alternative.
+
+**Organization-configured registry**: When your organization has configured a custom MCP registry and the registry policy allows all servers from it, those servers appear in `/mcp search` and the **Online** tab of the `/mcp` command. This means your team can browse and install organization-approved servers using the same workflow as the public registry — no manual URL configuration required. If the policy restricts servers to a specific list, only permitted servers appear in the registry view.
 
 ## Common Questions
 

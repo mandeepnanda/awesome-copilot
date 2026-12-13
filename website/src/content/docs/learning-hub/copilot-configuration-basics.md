@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-12
+lastUpdated: 2026-12-13
   - fundamentals
 relatedArticles:
   - ./what-are-agents-skills-instructions.md
@@ -921,6 +921,8 @@ This is useful when you need to inject custom initialization logic, patch extens
 **Extension trust scope**: When you install a user extension and are prompted to approve it, you can choose to trust it **once for all repositories and folders**, or only **for folders under the current location's parent**. This avoids having to approve the same trusted extension every time you switch to a different project.
 
 **Auto-launch for trusted extensions**: Built-in extensions, trusted project extensions, repository-enabled plugin extensions, managed extensions, and SDK-host extensions launch automatically without a per-session approval prompt. Only extensions outside these trusted categories (such as newly installed user extensions from unknown sources) show an approval prompt. This reduces friction for the extensions your team has already vetted while keeping security prompts for unknown additions.
+
+**Remote session creation is on by default**: Authenticated remote clients — editors and tools connecting via the Agent Coordination Protocol — can create new sessions on a CLI host without you needing to opt in. If you previously opted out of remote session creation, that opt-out remains in effect. To turn this off for a host, disable the setting in `/settings` under the remote sessions section.
 
 The `--host-allow-session-creation` flag lets remote clients create sessions on a CLI host for a single launch, without permanently changing the saved remote-session setting:
 
