@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-13
+lastUpdated: 2026-12-14
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -377,6 +377,7 @@ This is a development aid; leave it unset in normal use.
 | Server starts then exits | Server crash | Check stderr output in the warning for the root cause |
 | Server blocked | Organization policy | Contact your admin; switch to an approved server |
 | Stale tool list after update | Tool snapshot cache | Set `COPILOT_MCP_TOOL_CACHE=0` to force a fresh fetch |
+| Copilot waiting indefinitely | Stalled MCP tool call | Stalled tool calls now time out automatically — if this happens frequently, check server health or reduce its `timeoutSec` |
 
 ## Best Practices
 
@@ -471,6 +472,8 @@ await client.stop();
 | `COPILOT_GITHUB_TOKEN` | GitHub token used to authenticate with Copilot. |
 
 Mount your project at `/home/copilot/workspace` so the agent can work on it. Mount a volume at `/home/copilot/.copilot` to persist configuration across containers.
+
+**OAuth sign-in reuse across processes**: When running Copilot CLI in headless server mode, MCP OAuth sign-ins are automatically reused across multiple processes that share the same `COPILOT_HOME`. This means you can run several CLI instances pointing to the same config directory without re-authenticating each one — useful for orchestration setups where multiple server processes handle different clients.
 
 The container runs as a non-root user (`copilot`, uid 10001). Bind mounts must be writable by that user. Git is configured to trust the workspace path even when the mounted repository is owned by a different host UID.
 
