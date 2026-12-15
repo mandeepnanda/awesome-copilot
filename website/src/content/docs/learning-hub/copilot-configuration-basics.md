@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-14
+lastUpdated: 2026-12-15
   - fundamentals
 relatedArticles:
   - ./what-are-agents-skills-instructions.md
@@ -822,6 +822,8 @@ The `/allow-all` command (also accessible as `/yolo`) enables autopilot mode, wh
 > **Note**: `/allow-all on` permissions persist after `/clear` starts a new session, so you don't need to re-enable it each time.
 
 > **ACP clients**: ACP clients can also toggle allow-all mode programmatically via session configuration, without issuing a slash command. This is useful for automated pipelines that drive Copilot CLI through the ACP protocol.
+
+> **ACP manual permission mode — read-only shell calls**: When the CLI is in **manual** permission mode and an ACP client triggers a shell command, the CLI now asks the user for approval even for read-only commands. To opt out of these prompts for read-only shell calls, set `approveReadOnlyShellCommands: true` in the ACP session configuration. Alternatively, MCP tool authors can mark individual calls as read-only by setting `_meta["github.com/copilot"].readOnly: true` in the tool call metadata — calls so marked are approved automatically without a prompt, even in manual mode. If you are writing an ACP client or MCP tool that issues many read-only shell commands (for example, a code-analysis tool that runs `grep` or `git log`), use one of these opt-ins to avoid unnecessary interruptions.
 
 > **Organization policy — allow-all with mandatory sandbox**: Organizations can configure a policy that permits allow-all mode only when the OS-level sandbox is enforced, while keeping external tools (MCP servers, browser use, etc.) separately authorized. When this policy is active, `/allow-all on` works normally as long as the sandbox is enabled — if the sandbox is turned off, allow-all is blocked. This lets admins give teams the speed of autonomous mode while ensuring sandboxed containment of shell commands. Contact your organization administrator if you see a policy restriction on allow-all usage.
 
