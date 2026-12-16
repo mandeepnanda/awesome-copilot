@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-15
+lastUpdated: 2026-12-16
   - fundamentals
 relatedArticles:
   - ./what-are-agents-skills-instructions.md
@@ -458,6 +458,10 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 **Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.2** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** and **Gemini 4 Hydrogen** (Google, with extra high reasoning support), and **GPT-6 Astra**, **GPT-6.1 Terra**, **GPT-6.2 Astra**, **GPT-6.3 Astra**, and **MAI-Code-2-Flash** (OpenAI/Microsoft). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
+**Automatic model fallback**: When the model you have selected is retired or disabled for your account, Copilot CLI automatically switches to an available Copilot model rather than failing. This is especially useful in long-running or scheduled sessions — you won't need to manually intervene just because a model became unavailable.
+
+**Organization model preference**: Organizations can configure new CLI sessions to prefer a user's saved model over the organization's default. When this policy is set, users who have explicitly selected a model retain their preference even in organization-managed environments, rather than always getting the org default.
+
 **Model fallback lists**: Custom agents can set `model` to a list of several models instead of a single name. Copilot tries each one in order until it finds one available to your account — useful when your preferred model is temporarily rate-limited or not enrolled. Pair this with `model-policy: required` to keep the agent restricted to that list even if you try to switch models mid-session. See [Building Custom Agents](../building-custom-agents/) for the frontmatter syntax.
 
 **Plan mode model**: When using plan mode (which blocks file mutations and keeps changes in a planning phase), you can assign a *separate* model specifically for planning — different from your regular session model. This lets you use a fast, cost-effective model for plan drafting while keeping a more capable model on standby for the implementation phase:
@@ -727,6 +731,8 @@ copilot
 **Shell command history in normal mode**: The **↑/↓** arrow keys and **Ctrl+R** reverse search include past shell commands (commands run with `!`) while you are in normal (non-shell) input mode, so you can recall and re-run a shell command without switching into shell mode first — useful for quickly repeating a build, test, or diagnostic command from earlier in the session.
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration). Images up to 20 MiB are supported.
+
+**Audio attachments**: When using GPT-6.3 Astra, you can attach audio recordings to prompts. Supported formats are WAV, MP3, M4A, WebM, and Ogg. Use the `@` file picker or the `--attachment` flag in prompt mode to include an audio file alongside your text prompt.
 
 **Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Voice dictation also works for free-text responses when Copilot asks you a question mid-session. Set `voice.language` in your settings to tell the dictation engine which language to expect rather than relying on automatic detection — useful when you work in a non-English language or when auto-detection produces errors:
 
@@ -1237,6 +1243,7 @@ This section collects settings and behaviors that **changed or were renamed** in
 - **The CLI's command-line parser was rewritten** (moving off Commander to a Rust-based grammar). As a result, some error and help wording changed, `copilot login --host` now works correctly, and `--max-autopilot-continues` no longer accepts scientific notation as a value.
 - **The `--remote`, `--no-remote`, `--remote-export`, and `--no-remote-export` startup flags were temporarily removed and then restored in v1.0.120.** On v1.0.120 and later, these flags work again. If you are on a release between the removal and v1.0.120, use `/remote` and `/remote off` from inside a session to control remote access.
 - **Model availability changes over time.** The model picker periodically retires older models; if a model you previously pinned in a custom agent or config disappears from `/model`, switch to a current model or a [family alias](#model-picker) instead.
+- **`RUNNER_LOG_LEVEL_*` environment variable constants were replaced by `RunnerLogLevel` values.** If you have scripts or tooling that reference `RUNNER_LOG_LEVEL_NONE`, `RUNNER_LOG_LEVEL_ERROR`, `RUNNER_LOG_LEVEL_WARNING`, `RUNNER_LOG_LEVEL_INFO`, or `RUNNER_LOG_LEVEL_DEBUG`, update them to use the corresponding `RunnerLogLevel` enum values.
 
 ## Common Questions
 
