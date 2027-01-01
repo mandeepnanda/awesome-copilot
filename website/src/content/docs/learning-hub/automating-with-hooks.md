@@ -3,13 +3,12 @@ title: 'Automating with Hooks'
 description: 'Learn how to use hooks to automate lifecycle events like formatting, linting, and governance checks during Copilot agent sessions.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2027-01-01
 estimatedReadingTime: '8 minutes'
 tags:
   - hooks
   - automation
   - fundamentals
-relatedArticles:
   - ./building-custom-agents.md
   - ./what-are-agents-skills-instructions.md
 prerequisites:
@@ -140,6 +139,38 @@ EOF
 
 > **How it works**: If your hook writes `{"additionalContext": "..."}` to stdout and exits with code `0`, the text is prepended to the model prompt for this turn. The hook can also write both `additionalContext` and `response` — if `response` is present, that wins and the model call is skipped.
 
+### Agent-Scoped Hooks
+
+Custom agents can define hooks **directly in their frontmatter** using a `hooks` field. Agent-scoped hooks fire only when that specific agent is active — they don't run during sessions using a different agent or the default assistant. This lets you attach agent-specific automation logic alongside the agent's persona and tool configuration, keeping everything in one file.
+
+```yaml
+---
+name: 'Security Reviewer'
+description: 'Expert security auditor for OWASP vulnerabilities'
+model: Claude Sonnet 4
+tools: ['codebase', 'terminal', 'github']
+hooks:
+  preToolUse:
+    - type: command
+      bash: ".github/hooks/security-policy/check-tool.sh"
+      matcher: "^bash$"
+      timeoutSec: 10
+  sessionStart:
+    - type: command
+      bash: "echo 'Security review session started' >> ~/.copilot/audit.log"
+      timeoutSec: 5
+---
+
+You are an expert security auditor who reviews code for OWASP vulnerabilities...
+```
+
+Agent-scoped hooks use the same event names, fields, and semantics as `hooks.json` hooks. They are merged with any project-level hooks, so a `preToolUse` hook in the agent frontmatter runs alongside — not instead of — any `preToolUse` hooks from `.github/hooks/`.
+
+Use agent-scoped hooks when:
+- An agent has specific security or compliance requirements that shouldn't apply globally
+- You want to bundle automation logic with the agent so it travels as a unit (for example, inside a plugin)
+- Different agents in the same repository need different formatting or auditing behavior
+
 ### Extension Hooks Merging
 
 When multiple IDE extensions (or a mix of extensions and a `hooks.json` file) each define hooks, all hook definitions are **merged** rather than the last one overwriting the others. This means you can layer hooks from different sources—a project's `.github/hooks/` file, an extension you have installed, and a personal settings file—and all of them will fire for the relevant events.
@@ -157,7 +188,25 @@ When hooks are defined inside a **plugin**, the hook scripts receive two additio
 | `CLAUDE_PROJECT_DIR` | The path to the current project (working) directory |
 | `CLAUDE_PLUGIN_DATA` | The path to a persistent data directory scoped to the plugin |
 
-You can also use these as **template variables** directly in the `bash` or `powershell` fields of your `hooks.json` configuration:
+The `${COPILOT_PLUGIN_ROOT}` environment variable is also expanded in plugin hook `cwd` (working directory) and `env` values. This lets hook entries reference paths relative to the plugin's own directory — for example, a hook that runs a script bundled alongside the plugin:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "${COPILOT_PLUGIN_ROOT}/scripts/init.sh",
+        "cwd": "${COPILOT_PLUGIN_ROOT}",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
+```
+
+You can also use `CLAUDE_PROJECT_DIR` and `CLAUDE_PLUGIN_DATA` as **template variables** directly in the `bash` or `powershell` fields of your `hooks.json` configuration:
 
 ```json
 {
@@ -652,6 +701,7 @@ This section collects behavior changes from past releases that may explain histo
 
 - **The `matcher` field bug fixes**: Before **v1.0.36**, `matcher` was silently ignored entirely, so hooks fired for all tool calls regardless of the regex. In **v1.0.63**, a follow-up bug affecting `postToolUse` matchers with pipe-separated patterns (e.g., `"matcher": "Edit|Write"`) was fixed; before that release, those matchers were silently dropped. If a hook using `matcher` doesn't fire selectively as expected, check the CLI version before troubleshooting the hook configuration.
 - **`postToolUse` used to also fire on tool failures.** Before **v1.0.15**, it fired for both successful and failed tool calls. It now only fires on success; failures are reported to the dedicated `postToolUseFailure` event. Migrate any failure-handling logic in a `postToolUse` hook to `postToolUseFailure`.
+- **`PermissionRequest` MCP tool name format changed.** In v1.0.130, the tool name used in `PermissionRequest` hook inputs and matchers for MCP tools changed from `server/tool` (slash-separated) to `server-tool` (hyphen-separated). Update any `PermissionRequest` scripts or `matcher` patterns that reference MCP tools by name.
 
 ## Common Questions
 
@@ -665,6 +715,8 @@ A: There are several supported locations, loaded in order of precedence:
 - **Legacy config**: `config.json` (also supported)
 
 For team-wide hooks that everyone should use, `.github/hooks/` is the recommended location as it is version-controlled and shared automatically.
+
+> **Disabling all hooks**: Set `disableAllHooks: true` in your user CLI settings to disable user, repository, and plugin hooks across all repositories — useful for temporary debugging or when troubleshooting unexpected hook behavior without editing individual hook files.
 
 **Q: Can hooks access the user's prompt text?**
 

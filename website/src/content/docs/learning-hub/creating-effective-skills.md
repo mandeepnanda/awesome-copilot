@@ -3,7 +3,7 @@ title: 'Creating Effective Skills'
 description: 'Master the art of writing reusable, shareable skill folders that deliver consistent results across your team.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-12
+lastUpdated: 2026-12-17
 estimatedReadingTime: '9 minutes'
 tags:
   - skills
@@ -386,6 +386,16 @@ You can also run `/skill` (or the existing `/skills`) inside an interactive sess
 
 > **Breaking change (v1.0.84+)**: `copilot skill add --project` replaces the retired `copilot plugins install --skill --scope project` syntax; the `--scope` spelling is no longer accepted.
 
+**Q: My skill content is being shortened or skipped. How do I fix that?**
+
+A: When a skill's combined content exceeds the prompt budget, Copilot CLI shortens or omits it and warns you in the session. You can raise the limit by setting the `SKILL_CHAR_BUDGET` environment variable before starting the CLI:
+
+```bash
+SKILL_CHAR_BUDGET=50000 copilot
+```
+
+The default is intentionally conservative to leave room for the conversation. Raise it only as far as needed — very large budgets can push other context out of the window. If a skill is frequently hitting the limit, consider splitting it into smaller focused skills or moving large reference material into bundled asset files and referencing them by path in the SKILL.md, so the skill's core instructions stay concise.
+
 **Q: How are skills different from prompts?**
 
 A: Skills replace the older prompt file (`*.prompt.md`) format. Skills offer agent discovery (prompts were manual-only), bundled assets (prompts were single files), and cross-platform portability via the Agent Skills specification. If you have existing prompts, consider migrating them to skills.
@@ -396,7 +406,7 @@ A: Yes! Skills are folders, not single files. You can bundle reference documents
 
 **Q: How do I share skills with my team?**
 
-A: Store skill folders in your repository's `.github/skills/` directory. They're automatically available to all team members with Copilot access when working in that repository.
+A: Store skill folders in your repository's `.github/skills/` directory. They're automatically available to all team members with Copilot access when working in that repository. In trusted workspaces, Copilot also loads project skills from `.copilot/skills/` — useful when you prefer to keep the `.copilot/` directory as the single home for all workspace customizations (MCP config, skills, and instructions).
 
 **Q: Can I invoke multiple skills in one message?**
 
