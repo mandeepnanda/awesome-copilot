@@ -3,7 +3,7 @@ title: '02 · Context and Conversations'
 description: 'Learn how to give Copilot CLI richer context and build stronger multi-turn conversations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-03-20
+lastUpdated: 2027-01-01
 ---
 
 ![Chapter 02: Context and Conversations](/images/learning-hub/copilot-cli-for-beginners/02/chapter-header.png)
@@ -311,13 +311,21 @@ copilot --continue
 # Pick from a list of sessions interactively
 copilot --resume
 
+# -r is a shorthand for --resume (saves some typing!)
+copilot -r
+
 # Or resume a specific session by ID
-copilot --resume abc123
+copilot --resume=abc123
+
+# Or resume by the name you gave the session
+copilot --resume="my book app review"
 ```
 
 > 💡 **How do I find a session ID?** You don't need to memorize them. Running `copilot --resume` without an ID shows an interactive list of your previous sessions, their names, IDs, and when they were last active. Just pick the one you want.
 >
-> **What about multiple terminals?** Each terminal window is its own session with its own context. If you have Copilot CLI open in three terminals, that's three separate sessions. Running `--resume` from any terminal lets you browse all of them. The `--continue` flag grabs whichever session was closed most recently, no matter which terminal it was in.
+> **Want a quick list without opening the interactive CLI?** Run `copilot sessions list` in your terminal to print your sessions, and add `--json` if you want output a script can read.
+>
+> **What about multiple terminals?** Each terminal window is its own session with its own context. If you have Copilot CLI open in three terminals, that's three separate sessions. Running `--resume` from any terminal lets you browse all of them. The `--continue` flag grabs the session from the current working directory first; if none exists there, it picks the most recently active session.
 >
 > **Can I switch sessions without restarting?** Yes. Use the `/resume` slash command from inside an active session:
 > ```
@@ -327,13 +335,23 @@ copilot --resume abc123
 
 ### Organize Your Sessions
 
-Give sessions meaningful names so you can find them later:
+Give sessions meaningful names so you can find them later. You can name a session when you start it, or rename it at any time while inside the session:
 
 ```bash
+# Name a session right when you start it
+copilot --name book-app-review
+
+# Or rename the current session from inside
 copilot
 
 > /rename book-app-review
 # Session renamed for easier identification
+```
+
+Once a session is named, you can resume it directly by name without browsing through a list:
+
+```bash
+copilot --resume=book-app-review
 ```
 
 ### Check and Manage Context
