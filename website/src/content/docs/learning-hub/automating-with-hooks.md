@@ -3,7 +3,7 @@ title: 'Automating with Hooks'
 description: 'Learn how to use hooks to automate lifecycle events like formatting, linting, and governance checks during Copilot agent sessions.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-11-01
+lastUpdated: 2027-01-01
 estimatedReadingTime: '8 minutes'
 tags:
   - hooks
@@ -701,6 +701,7 @@ This section collects behavior changes from past releases that may explain histo
 
 - **The `matcher` field bug fixes**: Before **v1.0.36**, `matcher` was silently ignored entirely, so hooks fired for all tool calls regardless of the regex. In **v1.0.63**, a follow-up bug affecting `postToolUse` matchers with pipe-separated patterns (e.g., `"matcher": "Edit|Write"`) was fixed; before that release, those matchers were silently dropped. If a hook using `matcher` doesn't fire selectively as expected, check the CLI version before troubleshooting the hook configuration.
 - **`postToolUse` used to also fire on tool failures.** Before **v1.0.15**, it fired for both successful and failed tool calls. It now only fires on success; failures are reported to the dedicated `postToolUseFailure` event. Migrate any failure-handling logic in a `postToolUse` hook to `postToolUseFailure`.
+- **`PermissionRequest` MCP tool name format changed.** In v1.0.130, the tool name used in `PermissionRequest` hook inputs and matchers for MCP tools changed from `server/tool` (slash-separated) to `server-tool` (hyphen-separated). Update any `PermissionRequest` scripts or `matcher` patterns that reference MCP tools by name.
 
 ## Common Questions
 
@@ -714,6 +715,8 @@ A: There are several supported locations, loaded in order of precedence:
 - **Legacy config**: `config.json` (also supported)
 
 For team-wide hooks that everyone should use, `.github/hooks/` is the recommended location as it is version-controlled and shared automatically.
+
+> **Disabling all hooks**: Set `disableAllHooks: true` in your user CLI settings to disable user, repository, and plugin hooks across all repositories — useful for temporary debugging or when troubleshooting unexpected hook behavior without editing individual hook files.
 
 **Q: Can hooks access the user's prompt text?**
 

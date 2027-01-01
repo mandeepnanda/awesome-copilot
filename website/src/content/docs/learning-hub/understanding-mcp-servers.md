@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-17
+lastUpdated: 2027-01-01
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -251,6 +251,7 @@ Some MCP servers require authentication to connect to protected resources. GitHu
 - **Microsoft Entra ID (Azure AD)**: MCP servers that authenticate via Microsoft Entra ID are fully supported. Once you complete the initial login, the CLI caches the authentication and **will not show the consent screen on subsequent connections** — you authenticate once per session rather than every time the server reconnects.
 - **API keys via environment variables**: Pass secrets through the `env` field in the MCP server configuration (see examples above). Never hardcode credentials in `.mcp.json`.
 - **`${input:variableName}` prompts**: VS Code will prompt for these values at runtime, keeping secrets out of committed files.
+- **`COPILOT_GITHUB_MCP_TOKEN`**: Set this environment variable to authenticate the built-in GitHub MCP server with a separate token, independently of the token used for Copilot requests. This is useful when the GitHub token that drives Copilot requests has different scopes than you need for MCP GitHub API calls — for example, when your Copilot token is an organization-managed token but you need a personal token with additional repository permissions for MCP operations.
 
 > **Tip**: If your MCP server uses OAuth with Dynamic Client Registration but hosts its authorization metadata at a non-standard URL (as some enterprise servers like Atlassian Rovo do), Copilot CLI handles this automatically.
 
@@ -488,7 +489,13 @@ gh attestation verify oci://ghcr.io/github/copilot-cli:latest --repo github/copi
 
 See the [container README](https://github.com/github/copilot-cli/tree/main/container) for full configuration details and build instructions.
 
-## Next Steps
+## Compatibility and Migration Notes
+
+This section collects behavior changes from past releases that may explain historical bugs or unexpected behavior — everything above describes current behavior.
+
+- **MCP permissionRequest hook tool names changed format.** In v1.0.130, the tool name format used in `PermissionRequest` hooks for MCP tools changed from `server/tool` to `server-tool` (slash replaced by hyphen). If you have `PermissionRequest` hook scripts or matchers that reference MCP tool names with a slash (for example, `github/search_code`), update them to use a hyphen instead (`github-search_code`).
+
+
 
 - **Build Agents**: [Building Custom Agents](../building-custom-agents/) — Create agents that leverage MCP tools
 - **Explore Examples**: Browse the [Agents Directory](../../agents/) for agents built around MCP server integrations

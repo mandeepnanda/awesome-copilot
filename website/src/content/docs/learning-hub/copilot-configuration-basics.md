@@ -3,7 +3,11 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-12-17
+lastUpdated: 2027-01-01
+estimatedReadingTime: '10 minutes'
+tags:
+  - configuration
+  - setup
   - fundamentals
 relatedArticles:
   - ./what-are-agents-skills-instructions.md
@@ -432,6 +436,7 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `env` | Set environment variables for every process Copilot starts — shell commands, local LSP and MCP servers, hooks, and extensions — with or without the sandbox |
 | `transparentBackground` | Keep your terminal's background color and transparency when using the GitHub theme — useful when your terminal has a custom background or transparency that the GitHub theme would otherwise replace |
 | `reasoningSummary` | Control the verbosity of reasoning summaries shown for models that support them: `automatic` (model default), `concise`, `detailed`, or `none` to disable summaries entirely |
+| `disableAllHooks` | When set to `true`, disables user, repository, and plugin hooks across all repositories — useful for temporarily turning off all hook automation without editing individual hook files |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 
@@ -456,7 +461,7 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 **Auto mode and server-side model routing**: When you select **Auto** as your model, the CLI uses server-side model routing for real-time model selection. Instead of locking in a single model at session start, Auto mode evaluates each request and routes it to the most appropriate model dynamically. This means straightforward questions can be handled by a faster model while complex reasoning tasks are automatically escalated — without you needing to switch models manually.
 
-**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.2** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** and **Gemini 4 Hydrogen** (Google, with extra high reasoning support), and **GPT-6 Astra**, **GPT-6.1 Terra**, **GPT-6.2 Astra**, **GPT-6.3 Astra**, and **MAI-Code-2-Flash** (OpenAI/Microsoft). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
+**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5**, **Claude Opus 5.6**, **Claude Sonnet 5.6**, and **Claude Fable 5.2** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** and **Gemini 4 Hydrogen** (Google, with extra high reasoning support), and **GPT-6 Astra**, **GPT-6.1 Terra**, **GPT-6.2 Astra**, **GPT-6.3 Astra**, and **MAI-Code-2-Flash** (OpenAI/Microsoft). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
 **Automatic model fallback**: When the model you have selected is retired or disabled for your account, Copilot CLI automatically switches to an available Copilot model rather than failing. This is especially useful in long-running or scheduled sessions — you won't need to manually intervene just because a model became unavailable.
 
@@ -602,6 +607,17 @@ This is useful when you have multiple backgrounded sessions each focused on a di
 
 **Change session directory tool**: Enable this in `/settings` to let the agent itself move the session's working directory to another existing directory mid-session — without reloading project configuration. This allows agents to switch context between subdirectories during a task without a full restart. Use this when writing agents that work across multiple directories in a workflow.
 
+The `/add-dir` command grants the agent access to a directory outside the current workspace. Without `--save`, the permission lasts only for the current session. Add `--save` to persist the access for future sessions in the same repository:
+
+```
+/add-dir ~/shared/api-specs           # allow access for this session only
+/add-dir ~/shared/api-specs --save    # persist access for future sessions
+/list-dirs                            # view all saved directory permissions
+/remove-dir ~/shared/api-specs        # revoke a saved permission
+```
+
+Use `/add-dir --save` when your agent regularly needs to read files outside the repository — for example, a shared design-spec directory or a local secrets-free configuration folder. Permissions are persisted per-repository, so saving a directory in one repo does not affect others.
+
 The `/code` command opens the current session's working directory in **VS Code**, keeping the terminal session active. This is handy when you've been using Copilot CLI to set up or change a project and want to jump into VS Code to review or continue work visually:
 
 ```
@@ -690,6 +706,14 @@ The `/chronicle` command opens an interactive timeline of everything the agent h
 Chronicle tracks which files were created, modified, or deleted during the session alongside the conversation that led to those changes. Use it to review what happened before a `/rewind`, audit what the agent changed, or share a summary of session activity with teammates.
 
 **Concise transcript view**: By default, each run of tool calls folds into a single collapsed row in the timeline. Press **Ctrl+O** to step through collapsed, grouped, and detailed views. Use the `timelineExpansion` setting in `/settings` to change the default view for all sessions.
+
+**`timelineView: chronological`**: Set `timelineView` to `chronological` in your settings to see every message and tool call in strict arrival order when starting or resuming a CLI session. This is useful for auditing exactly what happened in sequence, without the timeline's default grouping by context window:
+
+```json
+{
+  "timelineView": "chronological"
+}
+```
 
 **`/chronicle cost-tips`** analyzes your session and account usage history to recommend cheaper models or reasoning settings based on how you work. It includes cost data from both CLI and Copilot App sessions, and surfaces recommendations sooner when local usage data is available:
 
@@ -908,6 +932,15 @@ copilot --auto-tier          # let the CLI pick the tier automatically
 ```
 
 These flags only take effect in ACP mode — in interactive sessions, use the `/model` picker to select a Fusion tier.
+
+The `--service-tier flex` flag (only in prompt mode, `-p`) routes requests to a lower-cost flex tier on supported models. Flex is billed at a reduced rate in exchange for potentially higher latency. An optional `--flex-timeout` sets how long to wait before the request times out, and `--flex-fallback` tells the CLI to retry on the standard tier if the flex tier does not respond in time:
+
+```bash
+copilot -p --service-tier flex "Generate a release summary"
+copilot -p --service-tier flex --flex-timeout 120 --flex-fallback "Run the full test suite"
+```
+
+Use flex for bulk or non-interactive tasks — nightly summaries, large batch refactors, or CI jobs — where you are willing to wait a bit longer in exchange for lower cost. For latency-sensitive interactive work, omit the flag and let Copilot route normally.
 
 The `--sandbox` and `--no-sandbox` flags turn the OS-level shell sandbox on or off for the current session only, without permanently changing your saved sandbox setting. This is useful with `-p` (prompt mode) when you need to temporarily adjust sandbox behavior for a specific automated task:
 
